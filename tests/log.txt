@@ -1,0 +1,567 @@
+
+================================================================================
+STEP 01: Register passenger
+================================================================================
+  -> REQUEST: POST http://localhost:8081/auth/register
+     json:    {
+  "email": "passenger_1698fc0d@test.com",
+  "password": "123456",
+  "name": "[TEST] test_01_register_passenger Passenger",
+  "phone": "+79008432082",
+  "userType": "PASSENGER"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwYXNzZW5nZXJfMTY5OGZjMGRAdGVzdC5jb20iLCJ1c2VyVHlwZSI6IlBBU1NFTkdFUiIsInVzZXJJZCI6MTYsImlhdCI6MTc3ODQzMjA4NiwiZXhwIjoxNzc4NTE4NDg2fQ.rcfpxDn7AExNLHaFeMLy-rvzm0GgqIcjOWfYASIwq029dpB4TCFfIZkTy1OgchZR70kR0GJCjOQaNKCNfxkAog",
+  "userType": "PASSENGER",
+  "userId": 16
+}
+
+================================================================================
+STEP 02: Register driver and set AVAILABLE
+================================================================================
+  -> REQUEST: POST http://localhost:8081/auth/register
+     json:    {
+  "email": "driver_5a8ff76a@test.com",
+  "password": "123456",
+  "name": "[TEST] test_02_register_driver Driver",
+  "phone": "+79118432086",
+  "userType": "DRIVER",
+  "licenseNumber": "LIC-5A8FF76A"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJkcml2ZXJfNWE4ZmY3NmFAdGVzdC5jb20iLCJ1c2VyVHlwZSI6IkRSSVZFUiIsInVzZXJJZCI6MTcsImlhdCI6MTc3ODQzMjA4NiwiZXhwIjoxNzc4NTE4NDg2fQ.A5a9Or6VTeH1SNIOzaEx8kuXGdiLYcpQp8xfpR91yNMp9l6KP05Wkbfri3q7ejIwpw9X13zofFpu-4iNnc4y6A",
+  "userType": "DRIVER",
+  "userId": 17
+}
+  -> REQUEST: PATCH http://localhost:8081/drivers/17/status
+     headers: {
+  "Authorization": "Bearer ***"
+}
+     json:    {
+  "status": "AVAILABLE"
+}
+  <- RESPONSE STATUS: 200
+     json: {
+  "id": 17,
+  "name": "[TEST] test_02_register_driver Driver",
+  "email": "driver_5a8ff76a@test.com",
+  "phone": "+79118432086",
+  "licenseNumber": "LIC-5A8FF76A",
+  "status": "AVAILABLE",
+  "createdAt": "2026-05-10T16:54:46.356625"
+}
+
+================================================================================
+STEP 03: Get passenger and driver profiles
+================================================================================
+  -> REQUEST: GET http://localhost:8081/passengers/16
+     headers: {
+  "Authorization": "Bearer ***"
+}
+  <- RESPONSE STATUS: 200
+     json: {
+  "id": 16,
+  "name": "[TEST] test_01_register_passenger Passenger",
+  "email": "passenger_1698fc0d@test.com",
+  "phone": "+79008432082",
+  "createdAt": "2026-05-10T16:54:44.827312"
+}
+  -> REQUEST: GET http://localhost:8081/drivers/17
+     headers: {
+  "Authorization": "Bearer ***"
+}
+  <- RESPONSE STATUS: 200
+     json: {
+  "id": 17,
+  "name": "[TEST] test_02_register_driver Driver",
+  "email": "driver_5a8ff76a@test.com",
+  "phone": "+79118432086",
+  "licenseNumber": "LIC-5A8FF76A",
+  "status": "AVAILABLE",
+  "createdAt": "2026-05-10T16:54:46.356625"
+}
+
+================================================================================
+STEP 04: Create trip
+================================================================================
+  -> REQUEST: POST http://localhost:8082/trips
+     headers: {
+  "Authorization": "Bearer ***"
+}
+     json:    {
+  "passengerId": 16,
+  "origin": "Moscow, Lenina 1",
+  "destination": "Moscow, Pushkina 10"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "id": 7,
+  "passengerId": 16,
+  "driverId": 14,
+  "status": "DRIVER_ASSIGNED",
+  "origin": "Moscow, Lenina 1",
+  "destination": "Moscow, Pushkina 10",
+  "price": 38.28,
+  "rating": null,
+  "createdAt": "2026-05-10T16:54:49.09062083",
+  "updatedAt": "2026-05-10T16:54:49.091299425"
+}
+
+================================================================================
+STEP 05: Get trip by id and passenger history
+================================================================================
+  -> REQUEST: GET http://localhost:8082/trips/7
+     headers: {
+  "Authorization": "Bearer ***"
+}
+  <- RESPONSE STATUS: 200
+     json: {
+  "id": 7,
+  "passengerId": 16,
+  "driverId": 14,
+  "status": "DRIVER_ASSIGNED",
+  "origin": "Moscow, Lenina 1",
+  "destination": "Moscow, Pushkina 10",
+  "price": 38.28,
+  "rating": null,
+  "createdAt": "2026-05-10T16:54:49.090621",
+  "updatedAt": "2026-05-10T16:54:49.091299"
+}
+  -> REQUEST: GET http://localhost:8082/trips
+     headers: {
+  "Authorization": "Bearer ***"
+}
+     params:  {
+  "passenger_id": 16
+}
+  <- RESPONSE STATUS: 200
+     json: [
+  {
+    "id": 7,
+    "passengerId": 16,
+    "driverId": 14,
+    "status": "DRIVER_ASSIGNED",
+    "origin": "Moscow, Lenina 1",
+    "destination": "Moscow, Pushkina 10",
+    "price": 38.28,
+    "rating": null,
+    "createdAt": "2026-05-10T16:54:49.090621",
+    "updatedAt": "2026-05-10T16:54:49.091299"
+  }
+]
+
+================================================================================
+STEP 06: Update trip statuses to IN_PROGRESS and COMPLETED
+================================================================================
+  -> REQUEST: PATCH http://localhost:8082/trips/7/status
+     headers: {
+  "Authorization": "Bearer ***"
+}
+     json:    {
+  "status": "IN_PROGRESS"
+}
+  <- RESPONSE STATUS: 200
+     json: {
+  "id": 7,
+  "passengerId": 16,
+  "driverId": 14,
+  "status": "IN_PROGRESS",
+  "origin": "Moscow, Lenina 1",
+  "destination": "Moscow, Pushkina 10",
+  "price": 38.28,
+  "rating": null,
+  "createdAt": "2026-05-10T16:54:49.090621",
+  "updatedAt": "2026-05-10T16:54:49.091299"
+}
+  -> REQUEST: PATCH http://localhost:8082/trips/7/status
+     headers: {
+  "Authorization": "Bearer ***"
+}
+     json:    {
+  "status": "COMPLETED"
+}
+  <- RESPONSE STATUS: 200
+     json: {
+  "id": 7,
+  "passengerId": 16,
+  "driverId": 14,
+  "status": "COMPLETED",
+  "origin": "Moscow, Lenina 1",
+  "destination": "Moscow, Pushkina 10",
+  "price": 38.28,
+  "rating": null,
+  "createdAt": "2026-05-10T16:54:49.090621",
+  "updatedAt": "2026-05-10T16:54:50.450967"
+}
+
+================================================================================
+STEP 07: Rate completed trip
+================================================================================
+  -> REQUEST: POST http://localhost:8082/trips/7/rate
+     headers: {
+  "Authorization": "Bearer ***"
+}
+     json:    {
+  "rating": 5
+}
+  <- RESPONSE STATUS: 200
+     json: {
+  "id": 7,
+  "passengerId": 16,
+  "driverId": 14,
+  "status": "COMPLETED",
+  "origin": "Moscow, Lenina 1",
+  "destination": "Moscow, Pushkina 10",
+  "price": 38.28,
+  "rating": 5,
+  "createdAt": "2026-05-10T16:54:49.090621",
+  "updatedAt": "2026-05-10T16:54:51.315982"
+}
+
+================================================================================
+STEP 08: Get trip statistics
+================================================================================
+  -> REQUEST: GET http://localhost:8082/trips/stats
+     headers: {
+  "Authorization": "Bearer ***"
+}
+  <- RESPONSE STATUS: 200
+     json: {
+  "tripsToday": 7,
+  "averagePrice": 13.152857142857142
+}
+
+================================================================================
+STEP 09: Check notifications created from trip event
+================================================================================
+  -> REQUEST: GET http://localhost:8083/notifications
+     params:  {
+  "trip_id": 7
+}
+  <- RESPONSE STATUS: 200
+     json: [
+  {
+    "id": 18,
+    "tripId": 7,
+    "recipientType": "PASSENGER",
+    "recipientId": 16,
+    "message": "Driver assigned to your trip #7 from Moscow, Lenina 1 to Moscow, Pushkina 10. Price: 38.28",
+    "status": "PENDING",
+    "attempts": 0,
+    "createdAt": "2026-05-10T16:54:51.393769"
+  },
+  {
+    "id": 19,
+    "tripId": 7,
+    "recipientType": "DRIVER",
+    "recipientId": 14,
+    "message": "New trip #7 assigned: Moscow, Lenina 1 -> Moscow, Pushkina 10",
+    "status": "PENDING",
+    "attempts": 0,
+    "createdAt": "2026-05-10T16:54:52.818869"
+  },
+  {
+    "id": 20,
+    "tripId": 7,
+    "recipientType": "PASSENGER",
+    "recipientId": 16,
+    "message": "Your trip #7 has started!",
+    "status": "PENDING",
+    "attempts": 0,
+    "createdAt": "2026-05-10T16:54:52.874928"
+  },
+  {
+    "id": 21,
+    "tripId": 7,
+    "recipientType": "DRIVER",
+    "recipientId": 14,
+    "message": "Trip #7 status: IN_PROGRESS",
+    "status": "PENDING",
+    "attempts": 0,
+    "createdAt": "2026-05-10T16:54:52.880618"
+  }
+]
+
+================================================================================
+STEP 10: Create notification via API
+================================================================================
+  -> REQUEST: POST http://localhost:8083/notifications
+     json:    {
+  "tripId": 7,
+  "recipientType": "PASSENGER",
+  "recipientId": 16,
+  "message": "[TEST] Manual API notification test at 1778432093.1160865"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "id": 24,
+  "tripId": 7,
+  "recipientType": "PASSENGER",
+  "recipientId": 16,
+  "message": "[TEST] Manual API notification test at 1778432093.1160865",
+  "status": "PENDING",
+  "attempts": 0,
+  "createdAt": "2026-05-10T16:54:53.633294993"
+}
+
+================================================================================
+STEP 11: Concurrent trips: verify unique driver assignment
+================================================================================
+  -> REQUEST: POST http://localhost:8081/auth/register
+     json:    {
+  "email": "p_conc_1ec8ef73@test.com",
+  "password": "123456",
+  "name": "[TEST] test_11_concurrency Passenger 0",
+  "phone": "+79222093786",
+  "userType": "PASSENGER"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwX2NvbmNfMWVjOGVmNzNAdGVzdC5jb20iLCJ1c2VyVHlwZSI6IlBBU1NFTkdFUiIsInVzZXJJZCI6MTgsImlhdCI6MTc3ODQzMjA5MywiZXhwIjoxNzc4NTE4NDkzfQ.SG9DjKaPExj-oNalnNwSm6B5P-c1T2aWwEtH6MGb10TCv48HvAhlPY1qkGGKuBCbs-SvEzPkf-lfBgAgyn6ZHw",
+  "userType": "PASSENGER",
+  "userId": 18
+}
+  -> REQUEST: POST http://localhost:8081/auth/register
+     json:    {
+  "email": "p_conc_59cddd75@test.com",
+  "password": "123456",
+  "name": "[TEST] test_11_concurrency Passenger 1",
+  "phone": "+79222094014",
+  "userType": "PASSENGER"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwX2NvbmNfNTljZGRkNzVAdGVzdC5jb20iLCJ1c2VyVHlwZSI6IlBBU1NFTkdFUiIsInVzZXJJZCI6MTksImlhdCI6MTc3ODQzMjA5NCwiZXhwIjoxNzc4NTE4NDk0fQ.knfY6NBl75ScT7DFRU3mp68DRuu6neSJRSErSSPRjFZwJUSRGb6iJI8jkg8jaSRNeMwWbbVlza5FR2hvGF3xMA",
+  "userType": "PASSENGER",
+  "userId": 19
+}
+  -> REQUEST: POST http://localhost:8081/auth/register
+     json:    {
+  "email": "p_conc_390bec59@test.com",
+  "password": "123456",
+  "name": "[TEST] test_11_concurrency Passenger 2",
+  "phone": "+79222094165",
+  "userType": "PASSENGER"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwX2NvbmNfMzkwYmVjNTlAdGVzdC5jb20iLCJ1c2VyVHlwZSI6IlBBU1NFTkdFUiIsInVzZXJJZCI6MjAsImlhdCI6MTc3ODQzMjA5NCwiZXhwIjoxNzc4NTE4NDk0fQ.BCf79jSJ2IVnnlQwJ7TcZ8fA_Odbr3EHrxHwO2-R0HdtJGUc9sA7q8XLWmNIpStnKYYkWtQjdyzJ5Q9Ku4IP3A",
+  "userType": "PASSENGER",
+  "userId": 20
+}
+  -> REQUEST: POST http://localhost:8081/auth/register
+     json:    {
+  "email": "p_conc_764cb997@test.com",
+  "password": "123456",
+  "name": "[TEST] test_11_concurrency Passenger 3",
+  "phone": "+79222094609",
+  "userType": "PASSENGER"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwX2NvbmNfNzY0Y2I5OTdAdGVzdC5jb20iLCJ1c2VyVHlwZSI6IlBBU1NFTkdFUiIsInVzZXJJZCI6MjEsImlhdCI6MTc3ODQzMjA5NCwiZXhwIjoxNzc4NTE4NDk0fQ.Cwxo4Lr7TFq4OWznVgqs0MXM5Breo4DmeRJINlwpHA8MJIPtFfc_LWtH6YVpO5gS1CSAa-HsaAcGokaOoyzfqg",
+  "userType": "PASSENGER",
+  "userId": 21
+}
+  -> REQUEST: POST http://localhost:8081/auth/register
+     json:    {
+  "email": "d_conc_eb46bec4@test.com",
+  "password": "123456",
+  "name": "[TEST] test_11_concurrency Driver 0",
+  "phone": "+79332094750",
+  "userType": "DRIVER",
+  "licenseNumber": "LIC-C-EB46BEC4"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJkX2NvbmNfZWI0NmJlYzRAdGVzdC5jb20iLCJ1c2VyVHlwZSI6IkRSSVZFUiIsInVzZXJJZCI6MjIsImlhdCI6MTc3ODQzMjA5NCwiZXhwIjoxNzc4NTE4NDk0fQ.MDi8zk3p85Dj9Ex99uuahvInkGZp7U3zfMMVIn2zRg8sTQm6ntYwyK5SlB6CLJzdHVw_Jql-X05uI4gCjAxflA",
+  "userType": "DRIVER",
+  "userId": 22
+}
+  -> REQUEST: PATCH http://localhost:8081/drivers/22/status
+     headers: {
+  "Authorization": "Bearer ***"
+}
+     json:    {
+  "status": "AVAILABLE"
+}
+  <- RESPONSE STATUS: 200
+     json: {
+  "id": 22,
+  "name": "[TEST] test_11_concurrency Driver 0",
+  "email": "d_conc_eb46bec4@test.com",
+  "phone": "+79332094750",
+  "licenseNumber": "LIC-C-EB46BEC4",
+  "status": "AVAILABLE",
+  "createdAt": "2026-05-10T16:54:54.845629"
+}
+  -> REQUEST: POST http://localhost:8081/auth/register
+     json:    {
+  "email": "d_conc_e28ea753@test.com",
+  "password": "123456",
+  "name": "[TEST] test_11_concurrency Driver 1",
+  "phone": "+79332094904",
+  "userType": "DRIVER",
+  "licenseNumber": "LIC-C-E28EA753"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJkX2NvbmNfZTI4ZWE3NTNAdGVzdC5jb20iLCJ1c2VyVHlwZSI6IkRSSVZFUiIsInVzZXJJZCI6MjMsImlhdCI6MTc3ODQzMjA5NCwiZXhwIjoxNzc4NTE4NDk0fQ.0KxELg1uib9wDmYhcLk2JyWKNRFZ2JoXVcN7IZJ-RKydcGwtVVzdJELY8Ra_bfnE4I3VMxwN3bL3vNmF_qNTLQ",
+  "userType": "DRIVER",
+  "userId": 23
+}
+  -> REQUEST: PATCH http://localhost:8081/drivers/23/status
+     headers: {
+  "Authorization": "Bearer ***"
+}
+     json:    {
+  "status": "AVAILABLE"
+}
+  <- RESPONSE STATUS: 200
+     json: {
+  "id": 23,
+  "name": "[TEST] test_11_concurrency Driver 1",
+  "email": "d_conc_e28ea753@test.com",
+  "phone": "+79332094904",
+  "licenseNumber": "LIC-C-E28EA753",
+  "status": "AVAILABLE",
+  "createdAt": "2026-05-10T16:54:54.985763"
+}
+  -> REQUEST: POST http://localhost:8081/auth/register
+     json:    {
+  "email": "d_conc_a1758a15@test.com",
+  "password": "123456",
+  "name": "[TEST] test_11_concurrency Driver 2",
+  "phone": "+79332095036",
+  "userType": "DRIVER",
+  "licenseNumber": "LIC-C-A1758A15"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJkX2NvbmNfYTE3NThhMTVAdGVzdC5jb20iLCJ1c2VyVHlwZSI6IkRSSVZFUiIsInVzZXJJZCI6MjQsImlhdCI6MTc3ODQzMjA5NSwiZXhwIjoxNzc4NTE4NDk1fQ.qQZMLb2rvVCEUwrgTMwh7gxQgwD5LKPd1_c0Mth-XHDercKlWVbMnaxT7Yt5BL3C7qBkwjg7ARHI91ks4sxKZQ",
+  "userType": "DRIVER",
+  "userId": 24
+}
+  -> REQUEST: PATCH http://localhost:8081/drivers/24/status
+     headers: {
+  "Authorization": "Bearer ***"
+}
+     json:    {
+  "status": "AVAILABLE"
+}
+  <- RESPONSE STATUS: 200
+     json: {
+  "id": 24,
+  "name": "[TEST] test_11_concurrency Driver 2",
+  "email": "d_conc_a1758a15@test.com",
+  "phone": "+79332095036",
+  "licenseNumber": "LIC-C-A1758A15",
+  "status": "AVAILABLE",
+  "createdAt": "2026-05-10T16:54:55.142481"
+}
+  -> REQUEST: POST http://localhost:8081/auth/register
+     json:    {
+  "email": "d_conc_db898479@test.com",
+  "password": "123456",
+  "name": "[TEST] test_11_concurrency Driver 3",
+  "phone": "+79332095202",
+  "userType": "DRIVER",
+  "licenseNumber": "LIC-C-DB898479"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJkX2NvbmNfZGI4OTg0NzlAdGVzdC5jb20iLCJ1c2VyVHlwZSI6IkRSSVZFUiIsInVzZXJJZCI6MjUsImlhdCI6MTc3ODQzMjA5NSwiZXhwIjoxNzc4NTE4NDk1fQ.amGqeE39SCjVwmr8tyDEoVmy3sqHcaGYdCerQUX9ldbTLZ5S_AkbpKu12k8iYWSNMzikjnR-n7jEwOW9gKJgpg",
+  "userType": "DRIVER",
+  "userId": 25
+}
+  -> REQUEST: PATCH http://localhost:8081/drivers/25/status
+     headers: {
+  "Authorization": "Bearer ***"
+}
+     json:    {
+  "status": "AVAILABLE"
+}
+  <- RESPONSE STATUS: 200
+     json: {
+  "id": 25,
+  "name": "[TEST] test_11_concurrency Driver 3",
+  "email": "d_conc_db898479@test.com",
+  "phone": "+79332095202",
+  "licenseNumber": "LIC-C-DB898479",
+  "status": "AVAILABLE",
+  "createdAt": "2026-05-10T16:54:55.440986"
+}
+
+================================================================================
+STEP 12: RabbitMQ queue publish counter check
+================================================================================
+  -> REQUEST: POST http://localhost:8081/auth/register
+     json:    {
+  "email": "p_queue_8afe1385@test.com",
+  "password": "123456",
+  "name": "[TEST] test_12_rabbitmq Passenger",
+  "phone": "+79442097843",
+  "userType": "PASSENGER"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJwX3F1ZXVlXzhhZmUxMzg1QHRlc3QuY29tIiwidXNlclR5cGUiOiJQQVNTRU5HRVIiLCJ1c2VySWQiOjI2LCJpYXQiOjE3Nzg0MzIwOTcsImV4cCI6MTc3ODUxODQ5N30.QG_-BZfT0UkcNRZUwhhvFVk1k1HzPsSsrJ4OOaNgcWorktWM23S9HnLmtfIjA3hX_5lZXc9aFuGf4tpdX16rCQ",
+  "userType": "PASSENGER",
+  "userId": 26
+}
+  -> REQUEST: POST http://localhost:8081/auth/register
+     json:    {
+  "email": "d_queue_8afe1385@test.com",
+  "password": "123456",
+  "name": "[TEST] test_12_rabbitmq Driver",
+  "phone": "+79552098008",
+  "userType": "DRIVER",
+  "licenseNumber": "LIC-Q-8AFE1385"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "token": "eyJhbGciOiJIUzUxMiJ9.eyJzdWIiOiJkX3F1ZXVlXzhhZmUxMzg1QHRlc3QuY29tIiwidXNlclR5cGUiOiJEUklWRVIiLCJ1c2VySWQiOjI3LCJpYXQiOjE3Nzg0MzIwOTgsImV4cCI6MTc3ODUxODQ5OH0.V9C5lENWa3AbjlqFWIXpgVjBpmeYcZJ10ABIabvJFj4aQx0csSj8STk29HSRd0p0YUgpO-QtBSCpd_MlWG0gkg",
+  "userType": "DRIVER",
+  "userId": 27
+}
+  -> REQUEST: PATCH http://localhost:8081/drivers/27/status
+     headers: {
+  "Authorization": "Bearer ***"
+}
+     json:    {
+  "status": "AVAILABLE"
+}
+  <- RESPONSE STATUS: 200
+     json: {
+  "id": 27,
+  "name": "[TEST] test_12_rabbitmq Driver",
+  "email": "d_queue_8afe1385@test.com",
+  "phone": "+79552098008",
+  "licenseNumber": "LIC-Q-8AFE1385",
+  "status": "AVAILABLE",
+  "createdAt": "2026-05-10T16:54:58.107976"
+}
+  -> REQUEST: POST http://localhost:8082/trips
+     headers: {
+  "Authorization": "Bearer ***"
+}
+     json:    {
+  "passengerId": 26,
+  "origin": "Moscow, Lenina 1",
+  "destination": "Moscow, kreml"
+}
+  <- RESPONSE STATUS: 201
+     json: {
+  "id": 12,
+  "passengerId": 26,
+  "driverId": 24,
+  "status": "DRIVER_ASSIGNED",
+  "origin": "Moscow, Lenina 1",
+  "destination": "Moscow, kreml",
+  "price": 15.51,
+  "rating": null,
+  "createdAt": "2026-05-10T16:54:58.248677385",
+  "updatedAt": "2026-05-10T16:54:58.248693774"
+}
